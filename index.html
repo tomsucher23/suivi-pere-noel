@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10231e">
+  <meta name="description" content="Suivez le voyage festif du Père Noël autour du monde.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <title>Où est le Père Noël ? — Le grand voyage</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff8e9;
+      --muted: #c0d0c2;
+      --panel: #173027;
+      --panel-light: #214333;
+      --line: rgba(255, 232, 187, .18);
+      --mint: #b5e88e;
+      --gold: #ffd17f;
+      --red: #ff7868;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 72% 2%, rgba(64, 125, 75, .32), transparent 36rem),
+        radial-gradient(ellipse at 8% 75%, rgba(143, 42, 43, .14), transparent 30rem),
+        #10231e;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+    body::before {
+      position: fixed; z-index: 0; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 20%, rgba(255,255,255,.5) 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 78% 34%, rgba(255,231,173,.65) 50%, transparent 60%),
+        radial-gradient(2px 2px at 45% 81%, rgba(255,255,255,.34) 50%, transparent 60%);
+      background-size: 190px 210px, 260px 230px, 310px 280px;
+      content: "";
+      animation: snowfall 18s linear infinite;
+    }
+    @keyframes snowfall { to { background-position: 0 210px, 0 230px, 0 280px; } }
+    .shell { position: relative; z-index: 1; width: min(1400px, 100% - 64px); margin: auto; }
+    .topbar {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      width: 38px; height: 38px; place-items: center;
+      border: 1px solid rgba(188, 231, 161, .3);
+      border-radius: 13px;
+      background: rgba(188, 231, 161, .08);
+      font-size: 20px;
+    }
+    .top-note { color: var(--muted); font-size: 13px; }
+    .top-note strong { color: var(--ink); font-weight: 600; }
+    .music-button, .map-control {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid rgba(255, 209, 127, .34); border-radius: 999px;
+      color: #fff4d8; background: rgba(255, 209, 127, .1);
+      cursor: pointer; transition: background .2s, transform .2s;
+    }
+    .music-button { padding: 9px 13px; font-size: 12px; }
+    .music-button:hover, .map-control:hover { background: rgba(255, 209, 127, .2); transform: translateY(-1px); }
+    .music-button[aria-pressed="true"] { border-color: rgba(181, 232, 142, .55); background: rgba(181, 232, 142, .14); }
+    .music-button:focus-visible, .map-control:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    main { padding: 49px 0 40px; }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px;
+      color: var(--mint); font-size: 11px; font-weight: 750;
+      letter-spacing: .16em; text-transform: uppercase;
+    }
+    .spark { color: var(--gold); font-size: 15px; }
+    h1 { margin: 12px 0 8px; font-size: clamp(34px, 5vw, 57px); line-height: 1.03; letter-spacing: -.055em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 13px; margin-bottom: 4px;
+      border: 1px solid rgba(188, 231, 161, .2);
+      border-radius: 999px; color: #d4ebc8;
+      background: rgba(188, 231, 161, .07);
+      font-size: 12px; white-space: nowrap;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+    }
+    .map-card, .side-card {
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--panel);
+      box-shadow: 0 24px 65px rgba(0, 0, 0, .18);
+    }
+    .map-card { position: relative; min-height: 480px; overflow: hidden; background: linear-gradient(145deg, #1b3a2d, #163029 72%); }
+    .map-head {
+      position: absolute; z-index: 2; top: 22px; left: 23px; right: 23px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .map-title { font-size: 13px; font-weight: 650; }
+    .map-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .map-legend { display: flex; gap: 14px; color: #c7d1c7; font-size: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+    .legend-dash { width: 15px; border-top: 1px dashed var(--gold); }
+    .map-art {
+      position: absolute; inset: 73px 0 47px;
+      display: grid; align-items: center;
+      background-image:
+        linear-gradient(rgba(188, 231, 161, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(188, 231, 161, .035) 1px, transparent 1px);
+      background-size: 10% 20%;
+      background-position: center;
+    }
+    .world { width: 100%; height: 100%; overflow: visible; cursor: grab; touch-action: none; }
+    .world.dragging { cursor: grabbing; }
+    .land {
+      fill: #376344;
+      stroke: #6b9b66;
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+      opacity: .94;
+    }
+    .graticule { fill: none; stroke: rgba(218, 247, 183, .14); stroke-width: 1; }
+    .route-shadow { fill: none; stroke: rgba(255, 209, 127, .22); stroke-width: 7; }
+    .route {
+      fill: none; stroke: var(--gold); stroke-width: 1.7;
+      stroke-dasharray: 5 8; stroke-linecap: round;
+      animation: dash 24s linear infinite;
+    }
+    @keyframes dash { to { stroke-dashoffset: -260; } }
+    .stop { fill: #fff0c4; stroke: #31513d; stroke-width: 2; }
+    .sleigh-halo { fill: rgba(255, 120, 104, .2); animation: pulse 2s ease-out infinite; }
+    .sleigh-core { fill: var(--red); stroke: #ffe1b1; stroke-width: 2; }
+    @keyframes pulse { 50% { r: 20; opacity: .45; } }
+    .location-tag {
+      position: absolute; z-index: 1; left: 53%; top: 46%;
+      padding: 9px 11px; border: 1px solid rgba(237, 201, 139, .24);
+      border-radius: 10px; color: var(--ink);
+      background: rgba(19, 46, 36, .94); backdrop-filter: blur(10px);
+      font-size: 11px; pointer-events: none;
+    }
+    .location-tag small { display: block; margin-bottom: 3px; color: var(--gold); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .map-foot {
+      position: absolute; right: 20px; bottom: 17px; left: 20px;
+      display: flex; justify-content: space-between; color: #91a39a; font-size: 10px;
+    }
+    .map-foot span:last-child { color: #c5d0c8; }
+    .map-controls {
+      position: absolute; z-index: 3; right: 18px; bottom: 55px;
+      display: flex; gap: 7px; padding: 5px;
+      border: 1px solid rgba(255, 232, 187, .2); border-radius: 13px;
+      background: rgba(16, 35, 30, .86); backdrop-filter: blur(8px);
+    }
+    .map-control { width: 34px; height: 34px; border-radius: 9px; font-size: 18px; }
+    .map-control.reset { width: auto; padding: 0 10px; font-size: 10px; }
+
+    .side { display: grid; gap: 16px; align-content: start; }
+    .side-card { padding: 21px; }
+    .card-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; }
+    .place-row { display: flex; gap: 12px; align-items: center; margin-top: 17px; }
+    .place-icon {
+      display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center;
+      border: 1px solid rgba(237, 201, 139, .18); border-radius: 14px;
+      background: rgba(237, 201, 139, .08); font-size: 20px;
+    }
+    .place-name { font-size: 19px; font-weight: 700; letter-spacing: -.03em; }
+    .place-region { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .divider { height: 1px; margin: 19px 0; background: var(--line); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-value { font-size: 23px; font-weight: 700; letter-spacing: -.04em; }
+    .stat-caption { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .stat-value.small { font-size: 18px; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 11px; }
+    .progress-label span:last-child { color: var(--mint); font-weight: 700; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 9px; background: #263b34; }
+    .progress-fill { height: 100%; width: 70%; border-radius: inherit; background: linear-gradient(90deg, #90c782, #d0e9a9); transition: width 1s linear; }
+    .next-stop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .next-name { margin-top: 9px; font-size: 15px; font-weight: 650; }
+    .eta { color: var(--gold); font-size: 11px; white-space: nowrap; }
+    .trail { display: grid; gap: 14px; margin-top: 15px; }
+    .trail-item { position: relative; display: flex; align-items: center; gap: 10px; color: #d6ddd5; font-size: 12px; }
+    .trail-item:not(:last-child)::after { position: absolute; top: 18px; left: 5px; height: 15px; border-left: 1px dashed rgba(188, 231, 161, .25); content: ""; }
+    .trail-bullet { width: 11px; height: 11px; flex: 0 0 auto; border: 1px solid #6b8f74; border-radius: 50%; background: #284333; }
+    .trail-item.active .trail-bullet { border-color: var(--mint); background: var(--mint); box-shadow: 0 0 10px rgba(188, 231, 161, .55); }
+    .trail-item.passed { color: #83958a; }
+    .trail-item.passed .trail-bullet { border-color: #688575; background: #688575; }
+    .disclaimer {
+      display: flex; align-items: flex-start; gap: 11px;
+      margin-top: 17px; padding: 13px 15px;
+      border: 1px solid rgba(237, 201, 139, .15); border-radius: 12px;
+      color: #b8c0b8; background: rgba(237, 201, 139, .045);
+      font-size: 11px; line-height: 1.55;
+    }
+    .disclaimer b { color: var(--gold); font-weight: 650; }
+    .side-card { background: linear-gradient(145deg, #1a382c, #173027); }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 24px 0 30px; color: #778981; font-size: 10px; }
+
+    @media (max-width: 880px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-card:last-child { grid-column: 1 / -1; }
+      .map-card { min-height: 410px; }
+    }
+    @media (max-width: 580px) {
+      .shell { width: min(100% - 32px, 440px); }
+      .topbar { min-height: 66px; }
+      .top-note { display: none; }
+      .topbar { gap: 8px; }
+      .brand { gap: 8px; font-size: 12px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .music-button { padding: 8px 9px; font-size: 10px; }
+      main { padding-top: 35px; }
+      .intro { display: block; }
+      .live-pill { margin-top: 17px; }
+      .map-card { min-height: 350px; }
+      .map-head { top: 16px; left: 16px; right: 16px; }
+      .map-legend { gap: 8px; font-size: 9px; }
+      .map-art { inset: 68px 0 43px; }
+      .map-controls { right: 10px; bottom: 52px; }
+      .map-control.reset { padding: 0 7px; }
+      .side { grid-template-columns: 1fr; }
+      .side-card:last-child { grid-column: auto; }
+      footer { display: block; line-height: 1.8; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🎄</span><span>La veille de Noël</span></div>
+      <div class="top-note">Édition spéciale <strong>· 24 décembre</strong></div>
+      <button class="music-button" id="music-button" type="button" aria-pressed="false" aria-label="Lancer la musique de Noël">♫ <span id="music-label">Musique de Noël</span></button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow"><span class="spark">✳</span> Le grand voyage commence</div>
+          <h1 id="page-title">Où est le Père Noël&nbsp;?</h1>
+          <p class="subtitle">Un tour du monde, une nuit magique. Suivez son itinéraire.</p>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span><span>Suivi festif en cours</span></div>
+      </section>
+
+      <section class="dashboard" aria-label="Suivi du voyage du Père Noël">
+        <div class="map-card">
+          <div class="map-head">
+            <div>
+              <div class="map-title">Le traîneau autour du monde</div>
+              <div class="map-subtitle">Déplacez la carte · utilisez la molette pour zoomer</div>
+            </div>
+            <div class="map-legend" aria-label="Légende">
+              <span class="legend-item"><i class="legend-dot"></i>Traîneau</span>
+              <span class="legend-item"><i class="legend-dash"></i>Itinéraire</span>
+            </div>
+          </div>
+          <div class="map-art">
+            <svg class="world" viewBox="0 0 1000 500" role="img" aria-label="Carte illustrée du monde et itinéraire festif">
+              <g class="graticule">
+                <path d="M0 125H1000M0 250H1000M0 375H1000" />
+                <path d="M250 0V500M500 0V500M750 0V500" />
+              </g>
+              <g class="land">
+                <path d="M77 126l24-25 34-10 22 10 16-4 20 14 24 4 23 22-10 18-21 8-12 25-17 4-4 24-18 9-10 29-16 4-14-18-9-34-21-20-7-31-18-11-12-23z"/>
+                <path d="M252 259l19 9 12 24-5 19 17 20-5 23-18 24-3 29-16 30-12-3-8-26-11-14-7-34 10-24-4-23 13-16-3-25 19-13z"/>
+                <path d="M455 106l25-10 27 7 20-12 30 3 21-8 31 13 22-4 27 18 25-3 22 16 30 1 21 22-12 13-29-7-15 12-31-3-11 17-31-1-10 20-19 4-6 23-15 3-8-27-16-15-13-31-23-12-22-2-11-17-28-6-13-14z"/>
+                <path d="M497 230l23 2 17 19 8 28-13 23-4 27-17 17-7 35-13 20-13-20 2-29-12-22 4-29-12-25 13-20-5-27 19 1z"/>
+                <path d="M697 317l20-7 22 9 16 17-9 17-22 7-21-11-12-16z"/>
+                <path d="M826 116l19-11 15 7 8 17-15 11-18-5z"/>
+                <path d="M898 334l25-9 33 12 10 20-22 22-30-2-24-16z"/>
+                <path d="M418 83l16-14 18 8 3 16-17 10-17-5z"/>
+                <path d="M366 108l9-7 7 8-4 12-9 1z"/>
+                <path d="M677 162l9-4 6 9-8 7-9-5z"/>
+              </g>
+              <path class="route-shadow" d="M924 99C875 110 869 155 824 165S742 166 705 194 634 215 598 201 526 198 491 214 437 250 385 266 323 247 282 235 211 240 165 257 112 265 72 289"/>
+              <path class="route" d="M924 99C875 110 869 155 824 165S742 166 705 194 634 215 598 201 526 198 491 214 437 250 385 266 323 247 282 235 211 240 165 257 112 265 72 289"/>
+              <g aria-hidden="true">
+                <circle class="stop" cx="924" cy="99" r="4"/>
+                <circle class="stop" cx="824" cy="165" r="4"/>
+                <circle class="stop" cx="705" cy="194" r="4"/>
+                <circle class="stop" cx="598" cy="201" r="4"/>
+                <circle class="stop" cx="491" cy="214" r="4"/>
+                <circle class="stop" cx="385" cy="266" r="4"/>
+                <circle class="stop" cx="282" cy="235" r="4"/>
+                <circle class="stop" cx="165" cy="257" r="4"/>
+                <circle class="stop" cx="72" cy="289" r="4"/>
+                <circle id="sleigh-halo" class="sleigh-halo" cx="0" cy="0" r="13"/>
+                <circle id="sleigh-core" class="sleigh-core" cx="0" cy="0" r="6"/>
+              </g>
+            </svg>
+          </div>
+          <div class="map-controls" role="group" aria-label="Commandes de la carte">
+            <button class="map-control" id="zoom-in" type="button" aria-label="Zoom avant">+</button>
+            <button class="map-control" id="zoom-out" type="button" aria-label="Zoom arrière">−</button>
+            <button class="map-control reset" id="reset-map" type="button">Monde entier</button>
+          </div>
+          <div class="location-tag"><small>En ce moment</small><span id="map-location">Tokyo, Japon</span></div>
+          <div class="map-foot"><span>✦ Les rennes ont le vent dans le dos</span><span id="map-time">Heure locale : --:--</span></div>
+        </div>
+
+        <aside class="side" aria-label="Informations du trajet">
+          <section class="side-card">
+            <div class="card-label">Position du traîneau</div>
+            <div class="place-row">
+              <div class="place-icon" aria-hidden="true">🛷</div>
+              <div><div class="place-name" id="place-name">Tokyo</div><div class="place-region" id="place-region">Japon · Asie de l’Est</div></div>
+            </div>
+            <div class="divider"></div>
+            <div class="stats">
+              <div><div class="stat-value" id="local-clock">--:--</div><div class="stat-caption">Heure locale</div></div>
+              <div><div class="stat-value small" id="speed">32 500 km/h</div><div class="stat-caption">Vitesse du traîneau*</div></div>
+              <div><div class="stat-value small" id="gifts">0</div><div class="stat-caption">Cadeaux distribués*</div></div>
+              <div><div class="stat-value small" id="distance">0 km</div><div class="stat-caption">Distance parcourue*</div></div>
+            </div>
+          </section>
+
+          <section class="side-card">
+            <div class="progress-label"><span>Tour du monde</span><span id="progress-label">0 %</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Progression simulée du tour du monde" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="divider"></div>
+            <div class="next-stop">
+              <div><div class="card-label">Prochaine étape</div><div class="next-name" id="next-name">Singapour</div></div>
+              <div class="eta" id="eta">Bientôt ✨</div>
+            </div>
+          </section>
+
+          <section class="side-card">
+            <div class="card-label">Étapes du voyage</div>
+            <div class="trail" id="trail">
+              <div class="trail-item active"><span class="trail-bullet"></span><span>Tokyo, Japon</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Singapour</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>New Delhi, Inde</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Dubaï, Émirats arabes unis</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Paris, France</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Dakar, Sénégal</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Rio de Janeiro, Brésil</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>New York, États-Unis</span></div>
+              <div class="trail-item"><span class="trail-bullet"></span><span>Honolulu, Hawaï</span></div>
+            </div>
+            <div class="disclaimer"><span aria-hidden="true">✦</span><span><b>Une aventure imaginaire.</b> Le trajet, la vitesse et les cadeaux sont simulés en accéléré ; ce site n’est pas un suivi officiel.</span></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      <span>* Chiffres fictifs, pour s’amuser. Aucune donnée personnelle n’est collectée.</span>
+      <span>Fabriqué avec un peu de magie et beaucoup de biscuits 🍪</span>
+    </footer>
+  </div>
+
+  <script>
+    const stops = [
+      { name: "Tokyo", map: "Tokyo, Japon", region: "Japon · Asie de l’Est", timeZone: "Asia/Tokyo" },
+      { name: "Singapour", map: "Singapour", region: "Singapour · Asie du Sud-Est", timeZone: "Asia/Singapore" },
+      { name: "Delhi", map: "New Delhi, Inde", region: "Inde · Asie du Sud", timeZone: "Asia/Kolkata" },
+      { name: "Dubaï", map: "Dubaï, Émirats arabes unis", region: "Émirats arabes unis · Moyen-Orient", timeZone: "Asia/Dubai" },
+      { name: "Paris", map: "Paris, France", region: "France · Europe", timeZone: "Europe/Paris" },
+      { name: "Dakar", map: "Dakar, Sénégal", region: "Sénégal · Afrique de l’Ouest", timeZone: "Africa/Dakar" },
+      { name: "Rio de Janeiro", map: "Rio de Janeiro, Brésil", region: "Brésil · Amérique du Sud", timeZone: "America/Sao_Paulo" },
+      { name: "New York", map: "New York, États-Unis", region: "États-Unis · Amérique du Nord", timeZone: "America/New_York" },
+      { name: "Honolulu", map: "Honolulu, Hawaï", region: "États-Unis · Océan Pacifique", timeZone: "Pacific/Honolulu" }
+    ];
+
+    const pathLengths = [0, 110, 225, 340, 455, 570, 680, 790, 900];
+    const tripLength = pathLengths[pathLengths.length - 1];
+    const path = document.querySelector(".route");
+    const map = document.querySelector(".world");
+    const mapCard = document.querySelector(".map-card");
+    const locationTag = document.querySelector(".location-tag");
+    const totalPathLength = path.getTotalLength();
+    const tripStartedAt = Date.now();
+    const tripDuration = 12 * 60 * 1000;
+    const totalGifts = 1200000000;
+    const totalDistance = 40075;
+
+    function updateJourney() {
+      const now = new Date();
+      const elapsed = now.getTime() - tripStartedAt;
+      const progress = Math.min(elapsed / tripDuration, 1);
+      const journeyPoint = progress * tripLength;
+      let index = pathLengths.findIndex((length, i) => i < pathLengths.length - 1 && journeyPoint >= length && journeyPoint < pathLengths[i + 1]);
+      if (index < 0) index = stops.length - 1;
+      const point = path.getPointAtLength(totalPathLength * progress);
+      document.querySelector("#sleigh-halo").setAttribute("cx", point.x);
+      document.querySelector("#sleigh-halo").setAttribute("cy", point.y);
+      document.querySelector("#sleigh-core").setAttribute("cx", point.x);
+      document.querySelector("#sleigh-core").setAttribute("cy", point.y);
+
+      const active = stops[index];
+      const next = stops[Math.min(index + 1, stops.length - 1)];
+      document.querySelector("#place-name").textContent = active.name;
+      document.querySelector("#place-region").textContent = active.region;
+      document.querySelector("#map-location").textContent = active.map;
+      document.querySelector("#next-name").textContent = next.name;
+      const localTime = now.toLocaleTimeString("fr-FR", { timeZone: active.timeZone, hour: "2-digit", minute: "2-digit" });
+      document.querySelector("#local-clock").textContent = localTime;
+      document.querySelector("#map-time").textContent = "Heure locale : " + localTime;
+      const percent = Math.round(progress * 100);
+      document.querySelector("#progress-label").textContent = percent + " %";
+      document.querySelector("#progress-fill").style.width = percent + "%";
+      document.querySelector("#progress-bar").setAttribute("aria-valuenow", percent);
+      document.querySelector("#gifts").textContent = Math.floor(totalGifts * progress).toLocaleString("fr-FR");
+      document.querySelector("#distance").textContent = Math.floor(totalDistance * progress).toLocaleString("fr-FR") + " km";
+      document.querySelector("#speed").textContent = (32500 + Math.round(Math.sin(elapsed / 1700) * 650)).toLocaleString("fr-FR") + " km/h";
+      const nextStopLabel = document.querySelector("#eta");
+      nextStopLabel.textContent = progress >= 1 ? "Mission accomplie ! 🎁" : "Dans " + Math.max(1, Math.ceil((tripDuration * (1 - progress)) / 60000)) + " min ✨";
+      const trail = document.querySelector("#trail");
+      trail.querySelectorAll(".trail-item").forEach((item, i) => {
+        item.classList.toggle("active", i === index);
+        item.classList.toggle("passed", i < index);
+      });
+      const markerOnScreen = new DOMPoint(point.x, point.y).matrixTransform(map.getScreenCTM());
+      const cardBounds = mapCard.getBoundingClientRect();
+      locationTag.style.left = Math.max(10, Math.min(markerOnScreen.x - cardBounds.left + 12, cardBounds.width - locationTag.offsetWidth - 10)) + "px";
+      locationTag.style.top = Math.max(90, Math.min(markerOnScreen.y - cardBounds.top - 43, cardBounds.height - 85)) + "px";
+    }
+
+    function setMapView(x, y, width, height) {
+      const minX = Math.min(0, 1000 - width);
+      const maxX = Math.max(0, 1000 - width);
+      const minY = Math.min(0, 500 - height);
+      const maxY = Math.max(0, 500 - height);
+      map.setAttribute("viewBox", `${Math.max(minX, Math.min(maxX, x))} ${Math.max(minY, Math.min(maxY, y))} ${width} ${height}`);
+      updateJourney();
+    }
+
+    function zoomMap(factor, anchorX = 500, anchorY = 250) {
+      const view = map.viewBox.baseVal;
+      const width = Math.max(450, Math.min(1200, view.width * factor));
+      const height = width / 2;
+      const scale = width / view.width;
+      setMapView(anchorX - (anchorX - view.x) * scale, anchorY - (anchorY - view.y) * scale, width, height);
+    }
+
+    document.querySelector("#zoom-in").addEventListener("click", () => zoomMap(0.8));
+    document.querySelector("#zoom-out").addEventListener("click", () => zoomMap(1.25));
+    document.querySelector("#reset-map").addEventListener("click", () => setMapView(0, 0, 1000, 500));
+    map.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const cursor = map.createSVGPoint();
+      cursor.x = event.clientX;
+      cursor.y = event.clientY;
+      const anchor = cursor.matrixTransform(map.getScreenCTM().inverse());
+      zoomMap(event.deltaY < 0 ? 0.85 : 1.18, anchor.x, anchor.y);
+    }, { passive: false });
+
+    let drag;
+    map.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      const view = map.viewBox.baseVal;
+      drag = { x: event.clientX, y: event.clientY, viewX: view.x, viewY: view.y };
+      map.setPointerCapture(event.pointerId);
+      map.classList.add("dragging");
+    });
+    map.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      const bounds = map.getBoundingClientRect();
+      const view = map.viewBox.baseVal;
+      setMapView(
+        drag.viewX - (event.clientX - drag.x) * view.width / bounds.width,
+        drag.viewY - (event.clientY - drag.y) * view.height / bounds.height,
+        view.width,
+        view.height
+      );
+    });
+    const stopDragging = () => {
+      drag = null;
+      map.classList.remove("dragging");
+    };
+    map.addEventListener("pointerup", stopDragging);
+    map.addEventListener("pointercancel", stopDragging);
+
+    const musicButton = document.querySelector("#music-button");
+    const musicLabel = document.querySelector("#music-label");
+    const AudioContextClass = window.AudioContext;
+    let audioContext;
+    let playing = false;
+    let noteTimer;
+    let noteIndex = 0;
+    const melody = [659.25, 783.99, 880, 783.99, 698.46, 880, 987.77, 880, 659.25, 587.33, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25];
+
+    function playBell() {
+      if (!playing || !audioContext) return;
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = melody[noteIndex % melody.length];
+      volume.gain.setValueAtTime(0.0001, now);
+      volume.gain.exponentialRampToValueAtTime(0.11, now + 0.025);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      oscillator.connect(volume);
+      volume.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.5);
+      noteIndex++;
+      noteTimer = window.setTimeout(playBell, 460);
+    }
+
+    musicButton.addEventListener("click", async () => {
+      if (!AudioContextClass) {
+        musicLabel.textContent = "Audio indisponible";
+        musicButton.disabled = true;
+        return;
+      }
+      audioContext ??= new AudioContextClass();
+      if (playing) {
+        playing = false;
+        window.clearTimeout(noteTimer);
+        await audioContext.suspend();
+        musicButton.setAttribute("aria-pressed", "false");
+        musicButton.setAttribute("aria-label", "Lancer la musique de Noël");
+        musicLabel.textContent = "Musique de Noël";
+      } else {
+        await audioContext.resume();
+        playing = true;
+        musicButton.setAttribute("aria-pressed", "true");
+        musicButton.setAttribute("aria-label", "Arrêter la musique de Noël");
+        musicLabel.textContent = "Musique en cours";
+        playBell();
+      }
+    });
+
+    updateJourney();
+    setInterval(updateJourney, 1000);
+  </script>
+</body>
+</html>
